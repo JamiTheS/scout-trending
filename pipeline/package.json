@@ -1,0 +1,1 @@
+{ "name": "scout-pipeline", "private": true, "type": "module", "scripts": { "start": "node src/run.mjs", "test": "node --test" } }

@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "Scout",
+    "slug": "scout-trending",
+    "owner": "neodys",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "scout",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.neodys.scouttrending",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "fr",
+        "CFBundleLocalizations": [
+          "fr",
+          "en"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.neodys.scouttrending",
+      "adaptiveIcon": {
+        "backgroundColor": "#D4F4E2",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F4F2F7",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 150,
+          "dark": {
+            "backgroundColor": "#121015",
+            "image": "./assets/images/splash-icon.png"
+          }
+        }
+      ],
+      "expo-background-task",
+      "expo-localization",
+      [
+        "expo-notifications",
+        {
+          "enableBackgroundRemoteNotifications": false
+        }
+      ],
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "feedUrl": "https://jamithes.github.io/scout-trending/v1/feed.json",
+      "siteUrl": "https://jamithes.github.io/scout-trending",
+      "repoUrl": "https://github.com/JamiTheS/scout-trending"
+    }
+  }
+}

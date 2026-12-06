@@ -1,0 +1,127 @@
+# Mise à jour automatique des tendances : toutes les 3 heures, sans intervention.
+# Publie site/v1/feed.json sur la branche gh-pages (servie par GitHub Pages).
+name: Mise à jour des tendances
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: update-feed
+  cancel-in-progress: false
+
+env:
+  # Modèle open source sous licence Apache 2.0 (usage commercial autorisé).
+  MODEL_URL: https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+  MODEL_FILE: Qwen3-4B-Q4_K_M.gguf
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer la branche gh-pages (ou la créer au premier passage)
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git clone --depth 1 --branch gh-pages "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
+          else
+            mkdir site && cd site && git init -b gh-pages && git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache du modèle d'IA et de llama.cpp
+        uses: actions/cache@v4
+        with:
+          path: ~/llm
+          key: llm-${{ env.MODEL_FILE }}-v1
+
+      - name: Installer llama.cpp et le modèle (si absents du cache)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p ~/llm
+          if [ ! -x ~/llm/bin/llama-server ]; then
+            gh release download --repo ggml-org/llama.cpp --pattern '*bin-ubuntu-x64.zip' --dir /tmp/llama
+            unzip -q -o /tmp/llama/*.zip -d /tmp/llama/x
+            mkdir -p ~/llm/bin
+            cp -r "$(dirname "$(find /tmp/llama/x -name llama-server -type f | head -1)")"/. ~/llm/bin/
+          fi
+          if [ ! -s ~/llm/$MODEL_FILE ]; then
+            curl -fL --retry 3 -o ~/llm/$MODEL_FILE "$MODEL_URL"
+          fi
+          ls -la ~/llm ~/llm/bin | head -20
+
+      - name: Démarrer le serveur d'IA local
+        id: llm
+        continue-on-error: true
+        run: |
+          export LD_LIBRARY_PATH=~/llm/bin
+          nohup ~/llm/bin/llama-server -m ~/llm/$MODEL_FILE -c 8192 -t 4 --port 8080 --jinja > /tmp/llama.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf http://127.0.0.1:8080/health >/dev/null; then echo "url=http://127.0.0.1:8080/v1/chat/completions" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 2
+          done
+          tail -30 /tmp/llama.log; exit 1
+
+      - name: Calculer les tendances, le radar et les résumés
+        id: run
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_URL: ${{ steps.llm.outputs.url }}
+          OUT_DIR: site
+        run: node pipeline/src/run.mjs
+
+      - name: Pages web (confidentialité, assistance)
+        run: |
+          cp -r docs/. site/
+          sed -i "s#__REPO__#${GITHUB_REPOSITORY}#g" site/*.html
+          touch site/.nojekyll
+
+      - name: Publier
+        run: |
+          cd site
+          git config user.name "scout-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Mise à jour $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+          git push -q origin gh-pages
+
+      - name: Garder la tâche planifiée active (GitHub la coupe après 60 jours sans activité)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow enable update.yml --repo "$GITHUB_REPOSITORY"
+
+      - name: Prévenir par e-mail si la page Trending ne se lit plus
+        if: steps.run.outputs.degraded == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Trending illisible in:title' --json number -q '.[].number')" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Trending illisible : l'app tourne en mode calculé" \
+              --body "La page github.com/trending n'a pas pu être lue. L'app reste à jour grâce à l'historique des étoiles, mais il faudra adapter parseTrending (pipeline/src/github.mjs)."
+          fi
+
+  tests:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd pipeline && node --test
