@@ -66,7 +66,15 @@
     "extra": {
       "feedUrl": "https://jamithes.github.io/scout-trending/v1/feed.json",
       "siteUrl": "https://jamithes.github.io/scout-trending",
-      "repoUrl": "https://github.com/JamiTheS/scout-trending"
+      "repoUrl": "https://github.com/JamiTheS/scout-trending",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ba834f2e-0c12-4755-b223-df74257ae660"
+      }
     }
   }
 }
