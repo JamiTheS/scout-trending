@@ -19,7 +19,8 @@
   "submit": {
     "production": {
       "ios": {
-        "appleTeamId": "UX456LL252"
+        "appleTeamId": "UX456LL252",
+        "metadataPath": "./store.config.js"
       }
     }
   }

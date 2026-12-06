@@ -2,6 +2,9 @@
 
 ## Fiche (App Store Connect)
 
+Tout le texte ci-dessous est dans `app/store.config.json` et s'envoie en une commande : `cd app && npx eas-cli@latest metadata:push`.
+Captures prêtes : `store/screenshots/fr` et `store/screenshots/en` (1290×2796), refaites avec `store/tools/capture.cjs` puis `compose.py`.
+
 | Champ | Valeur | Limite |
 |---|---|---|
 | Nom | `Scout : Trending Repos` | 22 / 30 |
@@ -72,5 +75,5 @@ Pas de « GitHub » ni de « Git » dans le nom, le sous-titre ou les mots-clés
 - [ ] URLs d'assistance et de confidentialité : 200 (après le premier passage de la tâche GitHub et l'activation de Pages)
 - [ ] Fiche App Store Connect créée (automatiquement par `--auto-submit` au premier envoi)
 - [ ] Premier build EAS installé sur un vrai iPhone : l'app démarre, l'onboarding s'affiche, la demande de notifications apparaît
-- [ ] Captures iPhone 6,9" (sans le mot « gratuit » à l'écran)
+- [x] Captures iPhone 6,9" FR et EN (aucun prix à l'écran) : `store/screenshots/`
 - [ ] Questionnaires d'âge et de confidentialité remplis comme ci-dessus
