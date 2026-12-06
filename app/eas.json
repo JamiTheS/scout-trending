@@ -19,8 +19,7 @@
   "submit": {
     "production": {
       "ios": {
-        "appleTeamId": "UX456LL252",
-        "ascAppId": "A_REMPLIR_APRES_CREATION_DE_LA_FICHE"
+        "appleTeamId": "UX456LL252"
       }
     }
   }

@@ -16,7 +16,7 @@ STORE.md    Fiche App Store, remarques pour Apple, checklist
    - lit la page Trending (jour, semaine, mois) ;
    - relève les étoiles de chaque repo suivi (historique sur 100 jours) ;
    - calcule « 3 mois » et le radar (étoiles des ~300 devs les plus suivis, accélérations) ;
-   - résume chaque nouveau repo avec Qwen3-4B (Apache 2.0) via llama.cpp, sur la machine GitHub, gratuitement.
+   - résume chaque nouveau repo avec Qwen3-8B (Apache 2.0) via llama.cpp, sur la machine GitHub, gratuitement.
 2. Le résultat est publié sur la branche `gh-pages` : `v1/feed.json` (lu par l'app) et les pages web.
 3. L'app télécharge ce fichier, le garde en cache et embarque un instantané pour le hors-ligne.
 4. Les alertes sont locales : une tâche iOS en arrière-plan relit le flux, une alerte par jour au maximum.
@@ -28,5 +28,6 @@ Si la page Trending change de format, l'app continue en mode calculé et une iss
 ```bash
 cd pipeline && node --test            # tests du moteur
 cd app && npx tsc --noEmit && npx expo lint
-cd app && npx eas-cli@latest build -p ios --profile production
+cd app && npx eas-cli@latest init                                   # une seule fois
+cd app && npx eas-cli@latest build -p ios --profile production --auto-submit
 ```

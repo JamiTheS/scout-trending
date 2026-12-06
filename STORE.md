@@ -70,7 +70,7 @@ Pas de « GitHub » ni de « Git » dans le nom, le sous-titre ou les mots-clés
 - [x] Aucun flag de test dans le profil `production`
 - [x] Pages d'assistance et de confidentialité écrites (`docs/`)
 - [ ] URLs d'assistance et de confidentialité : 200 (après le premier passage de la tâche GitHub et l'activation de Pages)
-- [ ] Fiche App Store Connect créée, `ascAppId` reporté dans `app/eas.json`
+- [ ] Fiche App Store Connect créée (automatiquement par `--auto-submit` au premier envoi)
 - [ ] Premier build EAS installé sur un vrai iPhone : l'app démarre, l'onboarding s'affiche, la demande de notifications apparaît
 - [ ] Captures iPhone 6,9" (sans le mot « gratuit » à l'écran)
 - [ ] Questionnaires d'âge et de confidentialité remplis comme ci-dessus
