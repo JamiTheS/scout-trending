@@ -45,10 +45,11 @@ const FR_FIXES = [
   [/\bdeveloppeurs?\b/g, (m) => (m.endsWith('s') ? 'développeurs' : 'développeur')],
   [/\bDevelopers?\b/g, 'Développeurs'],
   [/\bDévs\b/g, 'Devs'],
+  [/\b([dD])e ([AEIOUÉaeiouéè])/g, "$1'$2"], // élision : « de IA » → « d'IA »
 ];
 const BAD = /[぀-ヿ㐀-鿿가-힯]|等/; // caractères chinois, japonais, coréens
 
-function fixFr(t) {
+export function fixFr(t) {
   for (const [re, rep] of FR_FIXES) t = t.replace(re, rep);
   return t;
 }

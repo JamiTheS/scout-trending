@@ -9,7 +9,7 @@
 import { appendFile } from 'node:fs/promises';
 import { scrapeTrending, fetchRepos, topDevelopers, recentStars, hasToken } from './github.mjs';
 import { loadState, saveJson, record, prune, gain, spark, DAY, HOUR } from './history.mjs';
-import { summarize, llmEnabled } from './summarize.mjs';
+import { summarize, llmEnabled, fixFr } from './summarize.mjs';
 import { isBlocked } from './safety.mjs';
 
 const OUT = process.env.OUT_DIR || './site';
@@ -125,7 +125,9 @@ for (const id of shown) {
   const m = metas.get(id);
   if (!m) continue;
   const { archived, fork, ...pub } = m;
-  repos[id] = { ...pub, spark: spark(state, id, now), sum: state.summaries[id] || null };
+  const sum = state.summaries[id];
+  const fr = sum ? { line: fixFr(sum.fr.line), who: fixFr(sum.fr.who) } : null;
+  repos[id] = { ...pub, spark: spark(state, id, now), sum: sum ? { ...sum, fr } : null };
 }
 const feed = {
   v: 1,
