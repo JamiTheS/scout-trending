@@ -5,7 +5,7 @@ import { RepoRow } from '@/components/repo-row';
 import { ScreenHeader } from '@/components/screen-header';
 import { useStore } from '@/data/store';
 import type { Repo } from '@/data/types';
-import { formatCount, t } from '@/i18n';
+import { t } from '@/i18n';
 import { radius, space, usePalette } from '@/theme';
 
 export function Following() {
@@ -31,7 +31,7 @@ export function Following() {
               index={i}
               first={i === 0}
               gain={inDay.get(r.id)}
-              caption={inDay.has(r.id) ? t.inTrendingToday(formatCount(inDay.get(r.id)!)) : t.notInTrending}
+              caption={inDay.has(r.id) ? t.inTrendingToday : t.notInTrending}
             />
           ))}
         </View>
