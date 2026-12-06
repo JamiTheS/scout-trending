@@ -23,6 +23,8 @@ env:
   # Modèle open source sous licence Apache 2.0 (usage commercial autorisé).
   MODEL_URL: https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
   MODEL_FILE: Qwen3-4B-Q4_K_M.gguf
+  # Version de llama.cpp épinglée (binaires CPU Linux).
+  LLAMA_TAG: b13032
 
 jobs:
   update:
@@ -45,28 +47,33 @@ jobs:
         with:
           node-version: 22
 
-      - name: Cache du modèle d'IA et de llama.cpp
-        uses: actions/cache@v4
+      - name: Restaurer le modèle d'IA et llama.cpp depuis le cache
+        id: cache
+        uses: actions/cache/restore@v4
         with:
           path: ~/llm
-          key: llm-${{ env.MODEL_FILE }}-v1
+          key: llm-${{ env.LLAMA_TAG }}-${{ env.MODEL_FILE }}
 
       - name: Installer llama.cpp et le modèle (si absents du cache)
+        id: install
+        if: steps.cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p ~/llm
-          if [ ! -x ~/llm/bin/llama-server ]; then
-            gh release download --repo ggml-org/llama.cpp --pattern '*bin-ubuntu-x64.zip' --dir /tmp/llama
-            unzip -q -o /tmp/llama/*.zip -d /tmp/llama/x
-            mkdir -p ~/llm/bin
-            cp -r "$(dirname "$(find /tmp/llama/x -name llama-server -type f | head -1)")"/. ~/llm/bin/
-          fi
-          if [ ! -s ~/llm/$MODEL_FILE ]; then
-            curl -fL --retry 3 -o ~/llm/$MODEL_FILE "$MODEL_URL"
-          fi
+          mkdir -p ~/llm/bin /tmp/llama
+          curl -fsSL --retry 3 -o /tmp/llama/llama.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/${LLAMA_TAG}/llama-${LLAMA_TAG}-bin-ubuntu-x64.tar.gz"
+          tar -xzf /tmp/llama/llama.tar.gz -C /tmp/llama
+          cp -r "$(dirname "$(find /tmp/llama -name llama-server -type f | head -1)")"/. ~/llm/bin/
+          curl -fL --retry 3 -o ~/llm/$MODEL_FILE "$MODEL_URL"
           ls -la ~/llm ~/llm/bin | head -20
+          [ -x ~/llm/bin/llama-server ] && [ -s ~/llm/$MODEL_FILE ] && echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Mettre en cache (seulement si l'installation est complète)
+        if: steps.install.outputs.ok == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/llm
+          key: llm-${{ env.LLAMA_TAG }}-${{ env.MODEL_FILE }}
 
       - name: Démarrer le serveur d'IA local
         id: llm
